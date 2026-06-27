@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imara ERP — Sales, Inventory & Finance</title>
+<style>
+:root {
+  --orange:#D35400;--orange-d:#B7460C;--orange-lt:#FAD7A0;--orange-bg:#FEF5EC;
+  --navy:#1A3A5C;--navy-d:#122840;
+  --blue:#2E75B6;--blue-lt:#D6E4F0;
+  --green:#1E8449;--green-lt:#D5F5E3;
+  --red:#C0392B;--red-lt:#FADBD8;
+  --purple:#7D3C98;--purple-lt:#E8DAEF;
+  --yellow:#D4AC0D;--yellow-lt:#FCF3CF;
+  --bg:#F0F2F5;--card:#FFFFFF;--border:#E2E8F0;
+  --text:#1A202C;--text2:#4A5568;--text3:#718096;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+  --sw:210px;--th:54px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+#tb{height:var(--th);background:var(--navy);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.25);}
+.tb-logo{display:flex;align-items:center;gap:9px;min-width:var(--sw);padding-right:14px;border-right:1px solid rgba(255,255,255,0.1);}
+.tb-mark{width:30px;height:30px;background:var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:14px;flex-shrink:0;}
+.tb-brand{color:#fff;font-weight:700;font-size:13px;line-height:1.2;}
+.tb-brand span{color:var(--orange-lt);font-weight:400;font-size:10px;display:block;}
+.tb-mod{flex:1;font-size:12px;color:rgba(255,255,255,0.5);}
+.tb-mod b{color:#fff;font-size:13px;}
+.tb-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.tb-dt{color:rgba(255,255,255,0.4);font-size:11px;}
+.tb-user{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.08);padding:4px 11px;border-radius:20px;}
+.tb-av{width:24px;height:24px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;}
+.tb-un{color:#fff;font-size:11px;}
+
+/* LAYOUT */
+#body{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+#sb{width:var(--sw);background:var(--navy-d);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.sb-sec{font-size:9px;font-weight:700;color:rgba(255,255,255,0.25);letter-spacing:2px;text-transform:uppercase;padding:14px 14px 5px;}
+.sb-a{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;border-left:3px solid transparent;color:rgba(255,255,255,0.5);font-size:12px;font-weight:500;transition:all .15s;}
+.sb-a:hover{background:rgba(255,255,255,0.05);color:#fff;}
+.sb-a.active{background:rgba(211,84,0,0.15);border-left-color:var(--orange);color:#fff;}
+.sb-ic{width:16px;text-align:center;font-size:13px;flex-shrink:0;}
+.sb-bdg{margin-left:auto;background:var(--orange);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sb-div{height:1px;background:rgba(255,255,255,0.06);margin:6px 14px;}
+.sb-foot{margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,0.06);text-align:center;font-size:9px;color:rgba(255,255,255,0.2);}
+
+/* MAIN */
+#main{flex:1;overflow-y:auto;padding:22px;}
+.page{display:none;animation:fi .2s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.ph h1{font-size:19px;font-weight:700;color:var(--navy);}
+.ph p{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.ph-act{display:flex;gap:7px;}
+
+/* BUTTONS */
+.btn{padding:6px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;}
+.btn-p{background:var(--orange);color:#fff;}.btn-p:hover{background:var(--orange-d);}
+.btn-s{background:var(--card);color:var(--text);border:1px solid var(--border);}.btn-s:hover{background:var(--bg);}
+.btn-g{background:var(--green);color:#fff;}
+.btn-r{background:var(--red);color:#fff;}
+.btn-sm{padding:4px 9px;font-size:11px;}
+.btn-gh{background:transparent;color:var(--text3);border:1px solid var(--border);}
+
+/* CARD */
+.card{background:var(--card);border-radius:11px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.ch{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-size:13px;font-weight:700;color:var(--navy);}
+.cb{padding:18px;}
+
+/* KPI */
+.kg{display:grid;gap:14px;margin-bottom:20px;}
+.kg4{grid-template-columns:repeat(4,1fr);}
+.kg3{grid-template-columns:repeat(3,1fr);}
+.kg2{grid-template-columns:repeat(2,1fr);}
+.kpi{background:var(--card);border-radius:11px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.ko::before{background:var(--orange);}
+.kb::before{background:var(--blue);}
+.kg2c::before{background:var(--green);}
+.kr::before{background:var(--red);}
+.kp::before{background:var(--purple);}
+.ky::before{background:var(--yellow);}
+.kl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+.kv{font-size:24px;font-weight:800;color:var(--navy);line-height:1;margin-bottom:5px;}
+.ks{font-size:11px;color:var(--text3);}
+.ki{position:absolute;top:14px;right:14px;font-size:26px;opacity:.1;}
+.kt{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.tu{background:var(--green-lt);color:var(--green);}
+.td{background:var(--red-lt);color:var(--red);}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg);}
+th{padding:9px 13px;font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+td{padding:10px 13px;font-size:12px;border-bottom:1px solid var(--border);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--bg);}
+.tb{font-weight:700;}
+.to{color:var(--orange);font-weight:700;}
+.tg{color:var(--green);font-weight:700;}
+.tr{color:var(--red);font-weight:700;}
+.tbl{color:var(--blue);font-weight:700;}
+
+/* BADGE */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:11px;font-size:10px;font-weight:700;}
+.bdg::before{content:'';width:5px;height:5px;border-radius:50%;}
+.bg{background:var(--green-lt);color:var(--green);}.bg::before{background:var(--green);}
+.bo{background:var(--orange-lt);color:var(--orange-d);}.bo::before{background:var(--orange);}
+.br{background:var(--red-lt);color:var(--red);}.br::before{background:var(--red);}
+.bb{background:var(--blue-lt);color:var(--blue);}.bb::before{background:var(--blue);}
+.bp{background:var(--purple-lt);color:var(--purple);}.bp::before{background:var(--purple);}
+.by{background:var(--yellow-lt);color:var(--yellow);}.by::before{background:var(--yellow);}
+.bgr{background:var(--bg);color:var(--text3);}.bgr::before{background:var(--text3);}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g6040{display:grid;grid-template-columns:60% 40%;gap:18px;}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:11px;font-weight:600;color:var(--text2);}
+.fc{padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;color:var(--text);background:#fff;outline:none;transition:border .15s;font-family:inherit;width:100%;}
+.fc:focus{border-color:var(--orange);}
+.fgrid{display:grid;gap:12px;}
+.fgrid2{grid-template-columns:1fr 1fr;}
+.fgrid3{grid-template-columns:1fr 1fr 1fr;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.md{background:#fff;border-radius:14px;width:640px;max-width:94vw;max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);}
+.mh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10;}
+.mt{font-size:15px;font-weight:700;color:var(--navy);}
+.mc{width:30px;height:30px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--text3);}
+.mb{padding:22px;}
+.mf{padding:14px 22px;border-bottom:none;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:7px;}
+
+/* MISC */
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+.sr:last-child{border-bottom:none;}
+.srl{font-size:11.5px;color:var(--text3);}
+.srv{font-size:12.5px;font-weight:700;color:var(--navy);}
+.sb2{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding-bottom:7px;border-bottom:1.5px solid var(--border);margin:16px 0 12px;}
+.si{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.si:last-child{border-bottom:none;}
+.si-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.si-t{font-size:12px;color:var(--text);}
+.si-d{font-size:10px;color:var(--text3);margin-top:1px;}
+.pb{height:7px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:5px;}
+.pf{height:100%;border-radius:4px;}
+.sb-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.si2{padding:7px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;outline:none;background:#fff;cursor:pointer;}
+.si2:focus{border-color:var(--orange);}
+input.srch{padding:7px 11px 7px 32px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;outline:none;width:220px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 9px center;}
+input.srch:focus{border-color:var(--orange);}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:9px;font-size:12.5px;font-weight:500;z-index:1000;transform:translateY(70px);opacity:0;transition:all .3s;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+#toast.show{transform:translateY(0);opacity:1;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="tb">
+  <div class="tb-logo">
+    <div class="tb-mark">I</div>
+    <div class="tb-brand">Imara ERP<span>Precast & Concrete · Embu</span></div>
+  </div>
+  <div class="tb-mod">Module / <b id="mod-name">Dashboard</b></div>
+  <div class="tb-right">
+    <span class="tb-dt" id="tb-dt"></span>
+    <div class="tb-user"><div class="tb-av">OW</div><span class="tb-un">Owner</span></div>
+  </div>
+</div>
+
+<div id="body">
+
+<!-- SIDEBAR -->
+<nav id="sb">
+  <div class="sb-sec">Overview</div>
+  <div class="sb-a active" onclick="nav('dash',this,'Dashboard')"><span class="sb-ic">📊</span>Dashboard</div>
+
+  <div class="sb-sec">Sales & Orders</div>
+  <div class="sb-a" onclick="nav('new-order',this,'New Order')"><span class="sb-ic">➕</span>New Order<span class="sb-bdg">3</span></div>
+  <div class="sb-a" onclick="nav('orders',this,'All Orders')"><span class="sb-ic">📋</span>All Orders</div>
+  <div class="sb-a" onclick="nav('customers',this,'Customers')"><span class="sb-ic">👥</span>Customers</div>
+  <div class="sb-a" onclick="nav('quotes',this,'Quotations')"><span class="sb-ic">📄</span>Quotations</div>
+  <div class="sb-a" onclick="nav('delivery',this,'Deliveries')"><span class="sb-ic">🚛</span>Deliveries</div>
+
+  <div class="sb-div"></div>
+  <div class="sb-sec">Inventory</div>
+  <div class="sb-a" onclick="nav('stock',this,'Stock Levels')"><span class="sb-ic">🏭</span>Stock Levels</div>
+  <div class="sb-a" onclick="nav('production',this,'Production')"><span class="sb-ic">⚙️</span>Production Batches</div>
+  <div class="sb-a" onclick="nav('materials',this,'Raw Materials')"><span class="sb-ic">🪨</span>Raw Materials</div>
+
+  <div class="sb-div"></div>
+  <div class="sb-sec">Finance</div>
+  <div class="sb-a" onclick="nav('finance',this,'Revenue & P&L')"><span class="sb-ic">💰</span>Revenue & P&L</div>
+  <div class="sb-a" onclick="nav('expenses',this,'Expenses')"><span class="sb-ic">💸</span>Expenses</div>
+  <div class="sb-a" onclick="nav('mpesa',this,'M-Pesa Log')"><span class="sb-ic">📱</span>M-Pesa Log</div>
+  <div class="sb-a" onclick="nav('invoices',this,'Invoices')"><span class="sb-ic">🧾</span>Invoices</div>
+
+  <div class="sb-foot">Imara ERP v1.0 · Embu County</div>
+</nav>
+
+<main id="main">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page active" id="page-dash">
+  <div class="ph">
+    <div><h1>Good morning, Owner 👋</h1><p id="dash-sub">Here's what's happening at Imara Precast today</p></div>
+    <div class="ph-act">
+      <button class="btn btn-s btn-sm" onclick="nav('new-order',document.querySelectorAll('.sb-a')[1],'New Order')">+ New Order</button>
+      <button class="btn btn-p btn-sm" onclick="toast('📊 Report exported')">Export Report</button>
+    </div>
+  </div>
+  <div class="kg kg4">
+    <div class="kpi ko"><div class="ki">💰</div><div class="kl">Monthly Revenue</div><div class="kv">KES 440K</div><div class="ks"><span class="kt tu">↑ 87%</span> vs last month</div></div>
+    <div class="kpi kb"><div class="ki">📋</div><div class="kl">Active Orders</div><div class="kv">12</div><div class="ks">3 pending delivery</div></div>
+    <div class="kpi kg2c"><div class="ki">🏭</div><div class="kl">Poles in Stock</div><div class="kv">195</div><div class="ks">3 batches ready</div></div>
+    <div class="kpi kr"><div class="ki">💸</div><div class="kl">Outstanding</div><div class="kv">KES 87K</div><div class="ks">2 overdue invoices</div></div>
+  </div>
+  <div class="g6040">
+    <div class="card">
+      <div class="ch"><span class="ct">Recent Orders</span><button class="btn btn-gh btn-sm" onclick="nav('orders',document.querySelectorAll('.sb-a')[2],'All Orders')">View all →</button></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Order #</th><th>Customer</th><th>Product</th><th>Value</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="tb">#ORD-012</td><td>Mwangi Construction</td><td>195 Poles</td><td class="to">KES 263,250</td><td><span class="bdg bo">In Production</span></td></tr>
+            <tr><td class="tb">#ORD-011</td><td>Kamau Hardware</td><td>65 Poles</td><td class="to">KES 87,750</td><td><span class="bdg bb">Ready</span></td></tr>
+            <tr><td class="tb">#ORD-010</td><td>Gitonga Civil</td><td>20 Culverts</td><td class="to">KES 64,000</td><td><span class="bdg bg">Delivered</span></td></tr>
+            <tr><td class="tb">#ORD-009</td><td>BuildRight Kenya</td><td>325 Poles</td><td class="to">KES 438,750</td><td><span class="bdg bg">Delivered</span></td></tr>
+            <tr><td class="tb">#ORD-008</td><td>Wambua Hardware</td><td>200 Pavers</td><td class="to">KES 17,000</td><td><span class="bdg br">Overdue</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="ch"><span class="ct">Stock Alerts</span></div>
+        <div class="cb" style="padding:12px 16px;">
+          <div class="sr"><span class="srl">🟠 Cement (bags)</span><span class="srv" style="color:var(--orange)">28 bags — Low</span></div>
+          <div class="sr"><span class="srl">🔴 Rebar wire (kg)</span><span class="srv" style="color:var(--red)">12 kg — Critical</span></div>
+          <div class="sr"><span class="srl">🟢 River sand (t)</span><span class="srv" style="color:var(--green)">8.5 tonnes</span></div>
+          <div class="sr"><span class="srl">🟢 Fencing poles</span><span class="srv" style="color:var(--green)">195 ready</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Today's Activity</span></div>
+        <div class="cb" style="padding:12px 16px;">
+          <div class="si"><div class="si-dot" style="background:var(--green-lt);">✅</div><div><div class="si-t">Delivery #ORD-010 completed — Gitonga Civil</div><div class="si-d">9:14 AM</div></div></div>
+          <div class="si"><div class="si-dot" style="background:var(--blue-lt);">💰</div><div><div class="si-t">M-Pesa KES 87,750 received from Kamau Hardware</div><div class="si-d">8:42 AM</div></div></div>
+          <div class="si"><div class="si-dot" style="background:var(--orange-lt);">🏭</div><div><div class="si-t">Batch #B-031 poured — 65 poles, 14-day curing</div><div class="si-d">7:30 AM</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NEW ORDER ═══ -->
+<div class="page" id="page-new-order">
+  <div class="ph"><div><h1>New Order</h1><p>Create and confirm a customer order</p></div></div>
+  <div class="g6040">
+    <div class="card">
+      <div class="ch"><span class="ct">Order Details</span></div>
+      <div class="cb">
+        <div class="fgrid fgrid2" style="margin-bottom:14px;">
+          <div class="fg"><label class="fl">Customer Name *</label><input class="fc" id="oc" placeholder="e.g. Mwangi Construction"></div>
+          <div class="fg"><label class="fl">Phone / WhatsApp *</label><input class="fc" id="op" placeholder="0712 345 678"></div>
+          <div class="fg"><label class="fl">Customer Type</label><select class="fc" id="ot"><option>Construction Company</option><option>Hardware Shop</option><option>Civil Engineering</option><option>Architecture Firm</option><option>Individual</option></select></div>
+          <div class="fg"><label class="fl">Delivery Site</label><input class="fc" id="ol" placeholder="e.g. Runyenjes, Embu"></div>
+        </div>
+        <div class="sb2">Products</div>
+        <div id="olines">
+          <div class="fgrid fgrid3" style="margin-bottom:9px;">
+            <div class="fg"><select class="fc psel" onchange="calc()"><option value="1350">Fencing Poles — KES 1,350</option><option value="85">Pavers — KES 85</option><option value="450">Lintels — KES 450</option><option value="3200">Culverts — KES 3,200</option><option value="4500">Manhole Covers — KES 4,500</option><option value="3000">Ballast — KES 3,000/t</option></select></div>
+            <div class="fg"><input class="fc qinp" type="number" placeholder="Qty" min="1" oninput="calc()"></div>
+            <div class="fg"><input class="fc ltot" readonly placeholder="KES 0"></div>
+          </div>
+        </div>
+        <button class="btn btn-gh btn-sm" onclick="addLine()" style="margin-bottom:14px;">+ Add Product</button>
+        <div class="sb2">Delivery & Payment</div>
+        <div class="fgrid fgrid2">
+          <div class="fg"><label class="fl">Delivery Date</label><input class="fc" id="odd" type="date"></div>
+          <div class="fg"><label class="fl">Payment Method</label><select class="fc"><option>M-Pesa (before delivery)</option><option>M-Pesa (on delivery)</option><option>Cash</option></select></div>
+          <div class="fg" style="grid-column:1/-1;"><label class="fl">Notes</label><input class="fc" placeholder="Any special instructions..."></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="ch"><span class="ct">Order Summary</span></div>
+        <div class="cb">
+          <div class="sr"><span class="srl">Subtotal</span><span class="srv" id="osub">KES 0</span></div>
+          <div class="sr"><span class="srl">Delivery Fee</span><span class="srv" id="odel">KES 0</span></div>
+          <div class="sr"><span class="srl" style="font-weight:700;color:var(--navy)">ORDER TOTAL</span><span class="srv" id="otot" style="font-size:17px;color:var(--orange)">KES 0</span></div>
+          <div class="fg" style="margin-top:12px;"><label class="fl">Delivery Fee (KES)</label><input class="fc" id="odf" type="number" placeholder="0" oninput="calc()"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Rules</span></div>
+        <div class="cb" style="font-size:11.5px;color:var(--text3);line-height:1.8;">
+          ✅ Min 65 poles per order<br>
+          ✅ Payment before delivery<br>
+          ✅ 14-day curing minimum<br>
+          ✅ Price quoted = price paid
+        </div>
+      </div>
+      <button class="btn btn-p" style="width:100%;justify-content:center;padding:11px;" onclick="submitOrder()">✅ Confirm Order</button>
+      <button class="btn btn-s" style="width:100%;justify-content:center;" onclick="clearOrder()">🗑 Clear Form</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ALL ORDERS ═══ -->
+<div class="page" id="page-orders">
+  <div class="ph"><div><h1>All Orders</h1><p>Complete order history</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="nav('new-order',document.querySelectorAll('.sb-a')[1],'New Order')">+ New Order</button></div></div>
+  <div class="card">
+    <div class="cb" style="padding:14px 16px 0;">
+      <div class="sb-bar">
+        <input class="srch" placeholder="Search orders..." oninput="filterOrders(this.value)">
+        <select class="si2" id="ostf" onchange="filterOrders()"><option value="">All Status</option><option>Pending</option><option>In Production</option><option>Ready</option><option>Delivered</option><option>Overdue</option></select>
+      </div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Value</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+      <tbody id="otbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ CUSTOMERS ═══ -->
+<div class="page" id="page-customers">
+  <div class="ph"><div><h1>Customers</h1><p>Client database</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-cust')">+ Add Customer</button></div></div>
+  <div class="kg kg4" style="margin-bottom:18px;">
+    <div class="kpi ko"><div class="kl">Total Clients</div><div class="kv">14</div><div class="ks">From 200 leads</div></div>
+    <div class="kpi kg2c"><div class="kl">Active This Month</div><div class="kv">8</div><div class="ks">Placed orders</div></div>
+    <div class="kpi kb"><div class="kl">Avg Order Value</div><div class="kv">KES 142K</div><div class="ks">Per customer</div></div>
+    <div class="kpi kp"><div class="kl">Top Segment</div><div class="kv">Contractors</div><div class="ks">48% of revenue</div></div>
+  </div>
+  <div class="card">
+    <div class="cb" style="padding:14px 16px 0;"><div class="sb-bar"><input class="srch" placeholder="Search customers..."><select class="si2"><option>All Types</option><option>Hardware Shop</option><option>Construction Company</option><option>Civil Engineering</option><option>Architecture Firm</option></select></div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Customer</th><th>Type</th><th>Phone</th><th>Location</th><th>Orders</th><th>Total Spent</th><th>Last Order</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="tb">Mwangi Construction Ltd</td><td>Construction</td><td>0723 456 789</td><td>Siakago</td><td>4</td><td class="tg">KES 789,000</td><td>2 days ago</td><td><span class="bdg bg">Active</span></td></tr>
+        <tr><td class="tb">Kamau Hardware</td><td>Hardware Shop</td><td>0712 345 678</td><td>Embu Town</td><td>3</td><td class="tg">KES 263,250</td><td>1 week ago</td><td><span class="bdg bg">Active</span></td></tr>
+        <tr><td class="tb">Gitonga Civil Engineers</td><td>Civil Engineering</td><td>0745 678 901</td><td>Embu Town</td><td>2</td><td class="tg">KES 577,000</td><td>3 days ago</td><td><span class="bdg bg">Active</span></td></tr>
+        <tr><td class="tb">BuildRight Kenya Ltd</td><td>Construction</td><td>0701 234 567</td><td>Embu Town</td><td>2</td><td class="tg">KES 526,500</td><td>1 week ago</td><td><span class="bdg bg">Active</span></td></tr>
+        <tr><td class="tb">Wambua Hardware</td><td>Hardware Shop</td><td>0756 789 012</td><td>Kiritiri</td><td>1</td><td class="to">KES 17,000</td><td>2 weeks ago</td><td><span class="bdg by">Payment Due</span></td></tr>
+        <tr><td class="tb">Mutua Real Estate</td><td>Real Estate</td><td>0767 890 123</td><td>Embu Town</td><td>1</td><td class="tg">KES 175,500</td><td>2 weeks ago</td><td><span class="bdg bg">Active</span></td></tr>
+        <tr><td class="tb">Embu Architects Studio</td><td>Architecture</td><td>0734 567 890</td><td>Embu Town</td><td>0</td><td>KES 0</td><td>Never</td><td><span class="bdg bgr">Lead</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ QUOTATIONS ═══ -->
+<div class="page" id="page-quotes">
+  <div class="ph"><div><h1>Quotations</h1><p>Generate and track price quotations</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-quote')">+ New Quote</button></div></div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Quote #</th><th>Date</th><th>Customer</th><th>Products</th><th>Total</th><th>Valid Until</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="tb">#Q-008</td><td>Jul 7</td><td>Embu County Contractors</td><td>50 Culverts + 200 Manholes</td><td class="to">KES 1,060,000</td><td>Jul 14</td><td><span class="bdg by">Pending</span></td><td><button class="btn btn-sm btn-g" onclick="toast('✅ Quote #Q-008 converted to order')">Convert</button></td></tr>
+      <tr><td class="tb">#Q-007</td><td>Jul 5</td><td>Mwangi Construction</td><td>195 Poles + 20 Culverts</td><td class="to">KES 327,250</td><td>Jul 12</td><td><span class="bdg bg">Accepted</span></td><td><button class="btn btn-sm btn-s">View</button></td></tr>
+      <tr><td class="tb">#Q-006</td><td>Jul 2</td><td>Njagi & Associates</td><td>400 Pavers + 30 Lintels</td><td class="to">KES 47,500</td><td>Jul 9</td><td><span class="bdg br">Expired</span></td><td><button class="btn btn-sm btn-s" onclick="toast('🔄 Quote renewed — valid 7 more days')">Renew</button></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ DELIVERIES ═══ -->
+<div class="page" id="page-delivery">
+  <div class="ph"><div><h1>Deliveries</h1><p>Outgoing delivery schedule and tracking</p></div></div>
+  <div class="kg kg3" style="margin-bottom:18px;">
+    <div class="kpi ko"><div class="kl">Scheduled Today</div><div class="kv">2</div><div class="ks">Driver assigned</div></div>
+    <div class="kpi kg2c"><div class="kl">Completed This Week</div><div class="kv">5</div><div class="ks">On time: 5/5</div></div>
+    <div class="kpi kr"><div class="kl">Overdue</div><div class="kv">1</div><div class="ks">Wambua Hardware</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Site Location</th><th>Scheduled</th><th>Driver</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="tb">#ORD-011</td><td>Kamau Hardware</td><td>65 Poles</td><td>Embu Town</td><td>Today 10AM</td><td>James K.</td><td><span class="bdg bo">En Route</span></td><td><button class="btn btn-sm btn-g" onclick="toast('✅ Delivery #ORD-011 marked complete')">Mark Delivered</button></td></tr>
+      <tr><td class="tb">#ORD-012</td><td>Mwangi Construction</td><td>195 Poles</td><td>Siakago Site</td><td>Today 2PM</td><td>James K.</td><td><span class="bdg bb">Scheduled</span></td><td><button class="btn btn-sm btn-s">View</button></td></tr>
+      <tr><td class="tb">#ORD-008</td><td>Wambua Hardware</td><td>200 Pavers</td><td>Kiritiri</td><td>Jul 5 — OVERDUE</td><td>Unassigned</td><td><span class="bdg br">Overdue</span></td><td><button class="btn btn-sm btn-p" onclick="toast('📞 Reminder sent to Wambua Hardware')">Call Client</button></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ STOCK ═══ -->
+<div class="page" id="page-stock">
+  <div class="ph"><div><h1>Stock Levels</h1><p>Finished goods — Siakago yard</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-stock')">+ Update Stock</button></div></div>
+  <div class="kg kg4" style="margin-bottom:18px;">
+    <div class="kpi ko"><div class="kl">Fencing Poles</div><div class="kv">195</div><div class="ks">3 batches ready</div></div>
+    <div class="kpi kb"><div class="kl">Pavers/Cabros</div><div class="kv">1,200</div><div class="ks">6 orders worth</div></div>
+    <div class="kpi kg2c"><div class="kl">Culverts (rings)</div><div class="kv">24</div><div class="ks">4 sets available</div></div>
+    <div class="kpi kp"><div class="kl">Lintels</div><div class="kv">80</div><div class="ks">4 orders worth</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Product</th><th>In Stock</th><th>Reserved</th><th>Available</th><th>MOQ</th><th>Value in Stock</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td class="tb">Fencing Poles (2.1m)</td><td>195</td><td>65</td><td class="tg">130</td><td>65</td><td class="to">KES 263,250</td><td><div class="pb"><div class="pf" style="width:75%;background:var(--green)"></div></div></td></tr>
+      <tr><td class="tb">Pavers 600×300mm</td><td>1,200</td><td>200</td><td class="tg">1,000</td><td>200</td><td class="to">KES 102,000</td><td><div class="pb"><div class="pf" style="width:85%;background:var(--green)"></div></div></td></tr>
+      <tr><td class="tb">Lintels (standard)</td><td>80</td><td>20</td><td class="tg">60</td><td>20</td><td class="to">KES 36,000</td><td><div class="pb"><div class="pf" style="width:60%;background:var(--green)"></div></div></td></tr>
+      <tr><td class="tb">Culverts (600mm)</td><td>24</td><td>5</td><td class="to">19</td><td>5</td><td class="to">KES 76,800</td><td><div class="pb"><div class="pf" style="width:40%;background:var(--orange)"></div></div></td></tr>
+      <tr><td class="tb">Manhole Covers</td><td>6</td><td>2</td><td class="to">4</td><td>2</td><td class="to">KES 27,000</td><td><div class="pb"><div class="pf" style="width:30%;background:var(--orange)"></div></div></td></tr>
+      <tr><td class="tb">Ballast (tonnes)</td><td>0</td><td>0</td><td class="tr">0</td><td>5t</td><td>KES 0</td><td><div class="pb"><div class="pf" style="width:0%;background:var(--red)"></div></div></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ PRODUCTION ═══ -->
+<div class="page" id="page-production">
+  <div class="ph"><div><h1>Production Batches</h1><p>Track every pour — mix to cure to delivery</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-batch')">+ Start Batch</button></div></div>
+  <div class="kg kg3" style="margin-bottom:18px;">
+    <div class="kpi ko"><div class="kl">In Curing</div><div class="kv">3</div><div class="ks">Batches active</div></div>
+    <div class="kpi kg2c"><div class="kl">Ready to Deliver</div><div class="kv">2</div><div class="ks">14+ days cured</div></div>
+    <div class="kpi kb"><div class="kl">This Month Output</div><div class="kv">195 poles</div><div class="ks">3 × 65-pole batches</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Batch #</th><th>Product</th><th>Qty</th><th>Pour Date</th><th>Ready Date</th><th>Days Curing</th><th>Foreman</th><th>For Order</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="tb">#B-033</td><td>Fencing Poles</td><td>65</td><td>Jul 7, 2026</td><td>Jul 21</td><td class="to">1 day</td><td>Samuel M.</td><td>#ORD-012</td><td><span class="bdg bo">Curing</span></td></tr>
+      <tr><td class="tb">#B-032</td><td>Fencing Poles</td><td>65</td><td>Jul 3, 2026</td><td>Jul 17</td><td>5 days</td><td>Samuel M.</td><td>#ORD-012</td><td><span class="bdg bo">Curing</span></td></tr>
+      <tr><td class="tb">#B-031</td><td>Fencing Poles</td><td>65</td><td>Jun 28, 2026</td><td>Jul 12</td><td class="tg">10 days</td><td>Samuel M.</td><td>#ORD-011</td><td><span class="bdg bb">Ready</span></td></tr>
+      <tr><td class="tb">#B-030</td><td>Lintels</td><td>40</td><td>Jun 25, 2026</td><td>Jul 9</td><td class="tg">13 days</td><td>Samuel M.</td><td>#ORD-010</td><td><span class="bdg bb">Ready</span></td></tr>
+      <tr><td class="tb">#B-029</td><td>Culverts</td><td>10</td><td>Jun 20, 2026</td><td>Jul 4</td><td class="tg">18 days</td><td>Samuel M.</td><td>#ORD-009</td><td><span class="bdg bg">Delivered</span></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ MATERIALS ═══ -->
+<div class="page" id="page-materials">
+  <div class="ph"><div><h1>Raw Materials</h1><p>Cement, sand, ballast, rebar and consumables</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-mat')">+ Record Purchase</button></div></div>
+  <div class="kg kg4" style="margin-bottom:18px;">
+    <div class="kpi kr"><div class="kl">Cement (bags)</div><div class="kv">28</div><div class="ks" style="color:var(--red)">⚠ Reorder now</div></div>
+    <div class="kpi kr"><div class="kl">Rebar Wire (kg)</div><div class="kv">12 kg</div><div class="ks" style="color:var(--red)">⚠ Critical</div></div>
+    <div class="kpi kg2c"><div class="kl">River Sand (t)</div><div class="kv">8.5 t</div><div class="ks">Sufficient</div></div>
+    <div class="kpi kg2c"><div class="kl">Ballast Stock</div><div class="kv">12 t</div><div class="ks">Siakago yard</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Date</th><th>Material</th><th>Action</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Supplier</th><th>Batch</th></tr></thead>
+    <tbody>
+      <tr><td>Jul 7</td><td class="tb">Cement — Bamburi</td><td><span class="bdg bb">Purchase</span></td><td>50 bags</td><td>KES 780</td><td class="to">KES 39,000</td><td>Embu Distributor</td><td>#B-033</td></tr>
+      <tr><td>Jul 7</td><td class="tb">Rebar Wire</td><td><span class="bdg br">Consumed</span></td><td>8 kg</td><td>KES 120/kg</td><td class="tr">KES 960</td><td>—</td><td>#B-033</td></tr>
+      <tr><td>Jul 6</td><td class="tb">River Sand</td><td><span class="bdg bb">Purchase</span></td><td>3 tonnes</td><td>KES 2,800/t</td><td class="to">KES 8,400</td><td>Siakago Harvesters</td><td>#B-032</td></tr>
+      <tr><td>Jul 5</td><td class="tb">Cement — Bamburi</td><td><span class="bdg br">Consumed</span></td><td>8 bags</td><td>KES 780</td><td class="tr">KES 6,240</td><td>—</td><td>#B-032</td></tr>
+      <tr><td>Jul 3</td><td class="tb">Water (tank)</td><td><span class="bdg bb">Purchase</span></td><td>10,000 L</td><td>KES 0.40/L</td><td class="to">KES 4,000</td><td>Siakago Water</td><td>General</td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ FINANCE ═══ -->
+<div class="page" id="page-finance">
+  <div class="ph"><div><h1>Revenue & P&L</h1><p>Financial performance — July 2026</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="toast('📊 Full P&L exported')">Export Report</button></div></div>
+  <div class="kg kg4" style="margin-bottom:18px;">
+    <div class="kpi kg2c"><div class="kl">Total Revenue</div><div class="kv">KES 440K</div><div class="ks"><span class="kt tu">↑ 87%</span> vs June</div></div>
+    <div class="kpi kr"><div class="kl">Total Expenses</div><div class="kv">KES 200K</div><div class="ks">All categories</div></div>
+    <div class="kpi ko"><div class="kl">Net Profit</div><div class="kv">KES 240K</div><div class="ks">Margin: 54.5%</div></div>
+    <div class="kpi kb"><div class="kl">Cash Collected</div><div class="kv">KES 353K</div><div class="ks">KES 87K outstanding</div></div>
+  </div>
+  <div class="g6040">
+    <div class="card">
+      <div class="ch"><span class="ct">Revenue by Product — July 2026</span></div>
+      <div class="tw"><table>
+        <thead><tr><th>Product</th><th>Units</th><th>Unit Price</th><th>Revenue</th><th>Share</th></tr></thead>
+        <tbody>
+          <tr><td class="tb">Fencing Poles</td><td>195</td><td>KES 1,350</td><td class="tg">KES 263,250</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="pb" style="width:90px;"><div class="pf" style="width:60%;background:var(--orange)"></div></div>60%</div></td></tr>
+          <tr><td class="tb">Pavers/Cabros</td><td>800</td><td>KES 85</td><td class="tg">KES 68,000</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="pb" style="width:90px;"><div class="pf" style="width:15%;background:var(--blue)"></div></div>15%</div></td></tr>
+          <tr><td class="tb">Culverts</td><td>20</td><td>KES 3,200</td><td class="tg">KES 64,000</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="pb" style="width:90px;"><div class="pf" style="width:15%;background:var(--green)"></div></div>15%</div></td></tr>
+          <tr><td class="tb">Lintels</td><td>100</td><td>KES 450</td><td class="tg">KES 45,000</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="pb" style="width:90px;"><div class="pf" style="width:10%;background:var(--purple)"></div></div>10%</div></td></tr>
+          <tr style="background:var(--orange-bg);"><td class="tb">TOTAL</td><td>—</td><td>—</td><td class="to" style="font-size:14px;">KES 440,250</td><td><b>100%</b></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="ch"><span class="ct">P&L Summary</span></div>
+        <div class="cb">
+          <div class="sr"><span class="srl">Gross Revenue</span><span class="srv tg">KES 440,250</span></div>
+          <div class="sr"><span class="srl">Raw Materials</span><span class="srv tr">– KES 85,000</span></div>
+          <div class="sr"><span class="srl">Staff Wages</span><span class="srv tr">– KES 68,000</span></div>
+          <div class="sr"><span class="srl">Transport/Delivery</span><span class="srv tr">– KES 22,000</span></div>
+          <div class="sr"><span class="srl">Rent (2 locations)</span><span class="srv tr">– KES 15,000</span></div>
+          <div class="sr"><span class="srl">Other</span><span class="srv tr">– KES 10,000</span></div>
+          <div class="sr" style="border-top:2px solid var(--border);margin-top:4px;padding-top:8px;"><span class="srl" style="font-weight:700;font-size:13px;color:var(--navy)">NET PROFIT</span><span class="srv" style="font-size:17px;color:var(--green)">KES 240,250</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">7-Month Revenue Projection</span></div>
+        <div class="cb">
+          <div class="sr"><span class="srl">July</span><span class="srv">KES 87,750</span></div>
+          <div class="sr"><span class="srl">Aug–Sep</span><span class="srv">KES 236,000</span></div>
+          <div class="sr"><span class="srl">October ← now</span><span class="srv to">KES 440,250</span></div>
+          <div class="sr"><span class="srl">November</span><span class="srv" style="color:var(--text3)">KES 557,250</span></div>
+          <div class="sr"><span class="srl">December</span><span class="srv" style="color:var(--text3)">KES 907,000</span></div>
+          <div class="sr"><span class="srl">January 2027</span><span class="srv" style="color:var(--text3)">KES 1,378,750</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXPENSES ═══ -->
+<div class="page" id="page-expenses">
+  <div class="ph"><div><h1>Expenses</h1><p>Track all business costs</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-exp')">+ Record Expense</button></div></div>
+  <div class="card">
+    <div class="cb" style="padding:14px 16px 0;"><div class="sb-bar"><input class="srch" placeholder="Search expenses..."><select class="si2"><option>All Categories</option><option>Raw Materials</option><option>Wages</option><option>Transport</option><option>Rent</option><option>Equipment</option><option>Marketing</option></select></div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Paid Via</th><th>Receipt</th></tr></thead>
+      <tbody>
+        <tr><td>Jul 7</td><td class="tb">Cement — 50 bags Bamburi</td><td><span class="bdg bo">Raw Material</span></td><td class="tr">KES 39,000</td><td>M-Pesa</td><td><span class="bdg bg">Yes</span></td></tr>
+        <tr><td>Jul 6</td><td class="tb">River sand — 3 tonnes</td><td><span class="bdg bo">Raw Material</span></td><td class="tr">KES 8,400</td><td>Cash</td><td><span class="bdg bg">Yes</span></td></tr>
+        <tr><td>Jul 5</td><td class="tb">Weekly wages — 3 casuals</td><td><span class="bdg bp">Wages</span></td><td class="tr">KES 12,000</td><td>M-Pesa</td><td><span class="bdg bg">Yes</span></td></tr>
+        <tr><td>Jul 4</td><td class="tb">Foreman monthly salary</td><td><span class="bdg bp">Wages</span></td><td class="tr">KES 22,000</td><td>M-Pesa</td><td><span class="bdg bg">Yes</span></td></tr>
+        <tr><td>Jul 3</td><td class="tb">Siakago yard rent</td><td><span class="bdg bb">Rent</span></td><td class="tr">KES 8,000</td><td>M-Pesa</td><td><span class="bdg bg">Yes</span></td></tr>
+        <tr><td>Jul 2</td><td class="tb">Delivery vehicle fuel</td><td><span class="bdg by">Transport</span></td><td class="tr">KES 4,500</td><td>Cash</td><td><span class="bdg br">Missing</span></td></tr>
+        <tr><td>Jul 1</td><td class="tb">Embu display yard rent</td><td><span class="bdg bb">Rent</span></td><td class="tr">KES 7,000</td><td>M-Pesa</td><td><span class="bdg bg">Yes</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ M-PESA LOG ═══ -->
+<div class="page" id="page-mpesa">
+  <div class="ph"><div><h1>M-Pesa Log</h1><p>All M-Pesa transactions received and sent</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-mpesa')">+ Record Payment</button></div></div>
+  <div class="kg kg3" style="margin-bottom:18px;">
+    <div class="kpi kg2c"><div class="kl">Received This Month</div><div class="kv">KES 353K</div><div class="ks">12 transactions</div></div>
+    <div class="kpi kr"><div class="kl">Outstanding</div><div class="kv">KES 87K</div><div class="ks">2 invoices</div></div>
+    <div class="kpi ko"><div class="kl">Sent (Commissions)</div><div class="kv">KES 6K</div><div class="ks">3 fundi payments</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Date & Time</th><th>Type</th><th>From / To</th><th>Order #</th><th>Amount</th><th>Ref</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Jul 7, 8:42AM</td><td><span class="bdg bg">Received</span></td><td>Kamau Hardware — John K.</td><td>#ORD-011</td><td class="tg">+ KES 87,750</td><td>QFJ7K8L2</td><td><span class="bdg bg">Confirmed</span></td></tr>
+      <tr><td>Jul 6, 3:15PM</td><td><span class="bdg br">Sent</span></td><td>Samuel M. — Commission</td><td>Referral</td><td class="tr">– KES 2,000</td><td>QFH2M9N4</td><td><span class="bdg bg">Confirmed</span></td></tr>
+      <tr><td>Jul 5, 11:30AM</td><td><span class="bdg bg">Received</span></td><td>Gitonga Civil — David G.</td><td>#ORD-010</td><td class="tg">+ KES 64,000</td><td>QFF4P1R7</td><td><span class="bdg bg">Confirmed</span></td></tr>
+      <tr><td>Jul 4, 9:00AM</td><td><span class="bdg br">Sent</span></td><td>Samuel M. — Salary</td><td>Payroll</td><td class="tr">– KES 22,000</td><td>QFD8S3T5</td><td><span class="bdg bg">Confirmed</span></td></tr>
+      <tr><td>Jul 3, 2:45PM</td><td><span class="bdg bg">Received</span></td><td>BuildRight Kenya — Tom O.</td><td>#ORD-009</td><td class="tg">+ KES 175,500</td><td>QFC1V6W9</td><td><span class="bdg bg">Confirmed</span></td></tr>
+      <tr><td>Jul 1, 10:20AM</td><td><span class="bdg by">Pending</span></td><td>Wambua Hardware — Grace W.</td><td>#ORD-008</td><td class="to">KES 17,000</td><td>—</td><td><span class="bdg br">Not Received</span></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+<!-- ═══ INVOICES ═══ -->
+<div class="page" id="page-invoices">
+  <div class="ph"><div><h1>Invoices</h1><p>Generate and track client invoices</p></div><div class="ph-act"><button class="btn btn-p btn-sm" onclick="openM('m-inv')">+ New Invoice</button></div></div>
+  <div class="kg kg3" style="margin-bottom:18px;">
+    <div class="kpi kg2c"><div class="kl">Paid This Month</div><div class="kv">10</div><div class="ks">KES 353,000</div></div>
+    <div class="kpi ko"><div class="kl">Outstanding</div><div class="kv">2</div><div class="ks">KES 87,000</div></div>
+    <div class="kpi kr"><div class="kl">Overdue</div><div class="kv">1</div><div class="ks">Wambua Hardware</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Order #</th><th>Amount</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="tb">#INV-012</td><td>Jul 7</td><td>Mwangi Construction</td><td>#ORD-012</td><td class="to">KES 263,250</td><td>Jul 14</td><td><span class="bdg by">Pending</span></td><td><button class="btn btn-sm btn-s" onclick="toast('📱 M-Pesa reminder sent')">Send Reminder</button></td></tr>
+      <tr><td class="tb">#INV-011</td><td>Jul 5</td><td>Kamau Hardware</td><td>#ORD-011</td><td class="to">KES 87,750</td><td>Jul 5</td><td><span class="bdg bg">Paid</span></td><td><button class="btn btn-sm btn-s">Receipt</button></td></tr>
+      <tr><td class="tb">#INV-010</td><td>Jul 3</td><td>Gitonga Civil</td><td>#ORD-010</td><td class="to">KES 64,000</td><td>Jul 3</td><td><span class="bdg bg">Paid</span></td><td><button class="btn btn-sm btn-s">Receipt</button></td></tr>
+      <tr><td class="tb">#INV-008</td><td>Jun 28</td><td>Wambua Hardware</td><td>#ORD-008</td><td class="to">KES 17,000</td><td>Jun 30</td><td><span class="bdg br">Overdue</span></td><td><button class="btn btn-sm btn-r" onclick="toast('⚠️ Escalation notice sent to Wambua Hardware')">Escalate</button></td></tr>
+    </tbody>
+  </table></div></div>
+</div>
+
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="m-cust"><div class="md">
+  <div class="mh"><span class="mt">Add New Customer</span><button class="mc" onclick="closeM('m-cust')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Company Name *</label><input class="fc" placeholder="e.g. Mwangi Construction"></div>
+    <div class="fg"><label class="fl">Contact Person *</label><input class="fc" placeholder="Full name"></div>
+    <div class="fg"><label class="fl">Phone / WhatsApp *</label><input class="fc" placeholder="0712 345 678"></div>
+    <div class="fg"><label class="fl">Customer Type</label><select class="fc"><option>Construction Company</option><option>Hardware Shop</option><option>Civil Engineering</option><option>Architecture Firm</option><option>Individual</option></select></div>
+    <div class="fg"><label class="fl">Location</label><input class="fc" placeholder="e.g. Runyenjes, Embu"></div>
+    <div class="fg"><label class="fl">Priority</label><select class="fc"><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="fg" style="grid-column:1/-1;"><label class="fl">Notes</label><input class="fc" placeholder="Relevant information..."></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-cust')">Cancel</button><button class="btn btn-p" onclick="saveM('m-cust','Customer added successfully')">Save Customer</button></div>
+</div></div>
+
+<div class="mo" id="m-quote"><div class="md">
+  <div class="mh"><span class="mt">New Quotation</span><button class="mc" onclick="closeM('m-quote')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Customer *</label><input class="fc" placeholder="Company name"></div>
+    <div class="fg"><label class="fl">Valid Until *</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Product 1</label><select class="fc"><option>Fencing Poles — KES 1,350</option><option>Pavers — KES 85</option><option>Lintels — KES 450</option><option>Culverts — KES 3,200</option><option>Ballast — KES 3,000/t</option></select></div>
+    <div class="fg"><label class="fl">Quantity</label><input class="fc" type="number" placeholder="65"></div>
+    <div class="fg"><label class="fl">Delivery Fee (KES)</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fc" placeholder="Special terms..."></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-quote')">Cancel</button><button class="btn btn-p" onclick="saveM('m-quote','Quotation #Q-009 created')">Generate Quote</button></div>
+</div></div>
+
+<div class="mo" id="m-batch"><div class="md">
+  <div class="mh"><span class="mt">Start New Production Batch</span><button class="mc" onclick="closeM('m-batch')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Product *</label><select class="fc"><option>Fencing Poles</option><option>Pavers</option><option>Lintels</option><option>Culverts</option><option>Manhole Covers</option></select></div>
+    <div class="fg"><label class="fl">Quantity *</label><input class="fc" type="number" placeholder="65"></div>
+    <div class="fg"><label class="fl">Pour Date *</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Ready Date (14 days min)</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Cement Used (bags)</label><input class="fc" type="number" placeholder="8"></div>
+    <div class="fg"><label class="fl">Rebar Wire (kg)</label><input class="fc" type="number" placeholder="12"></div>
+    <div class="fg"><label class="fl">Linked Order #</label><input class="fc" placeholder="e.g. ORD-014"></div>
+    <div class="fg"><label class="fl">Mix Ratio</label><select class="fc"><option>1:2:3 — Cement:Sand:Ballast (Standard)</option></select></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-batch')">Cancel</button><button class="btn btn-p" onclick="saveM('m-batch','Batch started — 14-day curing clock running')">Start Batch</button></div>
+</div></div>
+
+<div class="mo" id="m-stock"><div class="md">
+  <div class="mh"><span class="mt">Update Stock Level</span><button class="mc" onclick="closeM('m-stock')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Product</label><select class="fc"><option>Fencing Poles</option><option>Pavers</option><option>Lintels</option><option>Culverts</option><option>Manhole Covers</option><option>Ballast</option></select></div>
+    <div class="fg"><label class="fl">Adjustment Type</label><select class="fc"><option>Add (production complete)</option><option>Remove (sale dispatched)</option><option>Remove (rejected/damaged)</option><option>Set exact quantity</option></select></div>
+    <div class="fg"><label class="fl">Quantity</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fc" placeholder="e.g. Batch #B-033 complete"></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-stock')">Cancel</button><button class="btn btn-p" onclick="saveM('m-stock','Stock updated successfully')">Update Stock</button></div>
+</div></div>
+
+<div class="mo" id="m-mat"><div class="md">
+  <div class="mh"><span class="mt">Record Material Purchase</span><button class="mc" onclick="closeM('m-mat')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Material *</label><select class="fc"><option>Cement (bags)</option><option>River Sand (tonnes)</option><option>Ballast (tonnes)</option><option>Rebar Wire (kg)</option><option>Water (litres)</option><option>Other</option></select></div>
+    <div class="fg"><label class="fl">Quantity *</label><input class="fc" placeholder="e.g. 50 bags"></div>
+    <div class="fg"><label class="fl">Unit Cost (KES)</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Total Cost (KES)</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Supplier</label><input class="fc" placeholder="e.g. Bamburi Distributor"></div>
+    <div class="fg"><label class="fl">Date Received</label><input class="fc" type="date"></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-mat')">Cancel</button><button class="btn btn-p" onclick="saveM('m-mat','Material purchase recorded')">Save</button></div>
+</div></div>
+
+<div class="mo" id="m-exp"><div class="md">
+  <div class="mh"><span class="mt">Record Expense</span><button class="mc" onclick="closeM('m-exp')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Date *</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Amount (KES) *</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg" style="grid-column:1/-1;"><label class="fl">Description *</label><input class="fc" placeholder="e.g. Cement 50 bags Bamburi"></div>
+    <div class="fg"><label class="fl">Category</label><select class="fc"><option>Raw Materials</option><option>Wages</option><option>Transport</option><option>Rent</option><option>Equipment</option><option>Marketing</option><option>Other</option></select></div>
+    <div class="fg"><label class="fl">Paid Via</label><select class="fc"><option>M-Pesa</option><option>Cash</option><option>Bank Transfer</option></select></div>
+    <div class="fg"><label class="fl">Supplier / Recipient</label><input class="fc" placeholder="e.g. Embu Distributor"></div>
+    <div class="fg"><label class="fl">Receipt?</label><select class="fc"><option>Yes</option><option>No</option></select></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-exp')">Cancel</button><button class="btn btn-p" onclick="saveM('m-exp','Expense recorded')">Save Expense</button></div>
+</div></div>
+
+<div class="mo" id="m-mpesa"><div class="md">
+  <div class="mh"><span class="mt">Record M-Pesa Transaction</span><button class="mc" onclick="closeM('m-mpesa')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Type</label><select class="fc"><option>Received (from customer)</option><option>Sent (to supplier)</option><option>Sent (wages)</option><option>Sent (fundi commission)</option></select></div>
+    <div class="fg"><label class="fl">Amount (KES) *</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">From / To *</label><input class="fc" placeholder="Name of person"></div>
+    <div class="fg"><label class="fl">M-Pesa Reference</label><input class="fc" placeholder="e.g. QFJ7K8L2"></div>
+    <div class="fg"><label class="fl">Linked Order #</label><input class="fc" placeholder="e.g. ORD-012"></div>
+    <div class="fg"><label class="fl">Date & Time</label><input class="fc" type="datetime-local"></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-mpesa')">Cancel</button><button class="btn btn-p" onclick="saveM('m-mpesa','Payment recorded')">Save Payment</button></div>
+</div></div>
+
+<div class="mo" id="m-inv"><div class="md">
+  <div class="mh"><span class="mt">New Invoice</span><button class="mc" onclick="closeM('m-inv')">✕</button></div>
+  <div class="mb"><div class="fgrid fgrid2">
+    <div class="fg"><label class="fl">Customer *</label><input class="fc" placeholder="Company name"></div>
+    <div class="fg"><label class="fl">Order # *</label><input class="fc" placeholder="e.g. ORD-013"></div>
+    <div class="fg"><label class="fl">Invoice Date *</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Due Date *</label><input class="fc" type="date"></div>
+    <div class="fg"><label class="fl">Amount (KES) *</label><input class="fc" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fc" placeholder="Payment instructions..."></div>
+  </div></div>
+  <div class="mf"><button class="btn btn-s" onclick="closeM('m-inv')">Cancel</button><button class="btn btn-p" onclick="saveM('m-inv','Invoice #INV-013 created')">Create Invoice</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+let lineCount=1;
+const orders=[
+  {id:'ORD-012',date:'Jul 7',cust:'Mwangi Construction',prod:'Fencing Poles',qty:195,val:263250,pay:'M-Pesa confirmed',st:'In Production'},
+  {id:'ORD-011',date:'Jul 5',cust:'Kamau Hardware',prod:'Fencing Poles',qty:65,val:87750,pay:'M-Pesa confirmed',st:'Ready'},
+  {id:'ORD-010',date:'Jul 3',cust:'Gitonga Civil Engineers',prod:'Culverts',qty:20,val:64000,pay:'M-Pesa confirmed',st:'Delivered'},
+  {id:'ORD-009',date:'Jun 30',cust:'BuildRight Kenya Ltd',prod:'Fencing Poles',qty:325,val:438750,pay:'M-Pesa confirmed',st:'Delivered'},
+  {id:'ORD-008',date:'Jun 28',cust:'Wambua Hardware',prod:'Pavers',qty:200,val:17000,pay:'Pending',st:'Overdue'},
+  {id:'ORD-007',date:'Jun 25',cust:'Mutua Real Estate',prod:'Fencing Poles',qty:130,val:175500,pay:'M-Pesa confirmed',st:'Delivered'},
+];
+const stCls={
+  'In Production':'bo','Ready':'bb','Delivered':'bg','Overdue':'br','Pending':'by','Cancelled':'bgr'
+};
+
+function nav(id,el,name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-a').forEach(a=>a.classList.remove('active'));
+  const p=document.getElementById('page-'+id);
+  if(p) p.classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('mod-name').textContent=name||id;
+  if(id==='orders') renderOrders(orders);
+}
+
+function setDate(){
+  const d=new Date('2026-07-08');
+  document.getElementById('tb-dt').textContent=d.toLocaleDateString('en-KE',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+  document.getElementById('dash-sub').textContent="Here's what's happening at Imara Precast — "+d.toLocaleDateString('en-KE',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+setDate();
+
+function renderOrders(data){
+  const tb=document.getElementById('otbody'); if(!tb) return;
+  tb.innerHTML=data.map(o=>`<tr>
+    <td class="tb">#${o.id}</td><td>${o.date}</td><td class="tb">${o.cust}</td>
+    <td>${o.prod}</td><td>${o.qty.toLocaleString()}</td>
+    <td class="to">KES ${o.val.toLocaleString()}</td><td>${o.pay}</td>
+    <td><span class="bdg ${stCls[o.st]||'bgr'}">${o.st}</span></td>
+    <td><button class="btn btn-sm btn-s" onclick="toast('📋 Order #${o.id} opened')">View</button></td>
+  </tr>`).join('');
+}
+
+function filterOrders(v){
+  v=(v||document.querySelector('input.srch')?.value||'').toLowerCase();
+  const sf=document.getElementById('ostf')?.value||'';
+  const filtered=orders.filter(o=>{
+    const mv=o.cust.toLowerCase().includes(v)||o.id.toLowerCase().includes(v)||o.prod.toLowerCase().includes(v);
+    const ms=!sf||o.st===sf;
+    return mv&&ms;
+  });
+  renderOrders(filtered);
+}
+
+function addLine(){
+  lineCount++;
+  const c=document.getElementById('olines');
+  const d=document.createElement('div');
+  d.className='fgrid fgrid3'; d.style.marginBottom='9px';
+  d.innerHTML=`
+    <div class="fg"><select class="fc psel" onchange="calc()"><option value="1350">Fencing Poles — KES 1,350</option><option value="85">Pavers — KES 85</option><option value="450">Lintels — KES 450</option><option value="3200">Culverts — KES 3,200</option><option value="4500">Manhole Covers — KES 4,500</option><option value="3000">Ballast — KES 3,000/t</option></select></div>
+    <div class="fg"><input class="fc qinp" type="number" placeholder="Qty" min="1" oninput="calc()"></div>
+    <div class="fg"><input class="fc ltot" readonly placeholder="KES 0"></div>`;
+  c.appendChild(d);
+}
+
+function calc(){
+  let sub=0;
+  document.querySelectorAll('#olines .fgrid3').forEach(l=>{
+    const s=l.querySelector('.psel'), q=l.querySelector('.qinp'), t=l.querySelector('.ltot');
+    if(s&&q&&t){const lv=(parseFloat(s.value)||0)*(parseFloat(q.value)||0);t.value=lv>0?'KES '+lv.toLocaleString():'KES 0';sub+=lv;}
+  });
+  const del=parseFloat(document.getElementById('odf')?.value)||0;
+  const tot=sub+del;
+  ['osub','odel','otot'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.textContent='KES '+[sub,del,tot][i].toLocaleString();});
+}
+
+function submitOrder(){
+  const c=document.getElementById('oc')?.value?.trim();
+  if(!c){toast('⚠️ Please enter customer name');return;}
+  const id='ORD-0'+(orders.length+13);
+  orders.unshift({id,date:'Jul 8',cust:c,prod:'Fencing Poles',qty:65,val:87750,pay:'M-Pesa pending',st:'Pending'});
+  toast('✅ Order #'+id+' confirmed');
+  clearOrder();
+}
+
+function clearOrder(){
+  ['oc','op','ol','odd','odf'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const c=document.getElementById('olines');
+  while(c&&c.children.length>1) c.removeChild(c.lastChild);
+  lineCount=1;
+  document.querySelectorAll('.qinp,.ltot').forEach(e=>e.value='');
+  ['osub','odel','otot'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='KES 0';});
+}
+
+function openM(id){document.getElementById(id)?.classList.add('open');}
+function closeM(id){document.getElementById(id)?.classList.remove('open');}
+function saveM(id,msg){closeM(id);toast('✅ '+msg);}
+
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));});
+renderOrders(orders);
+</script>
+</body>
+</html>
